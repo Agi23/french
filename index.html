@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le vocabulaire de la gare — Cartes &amp; Fiche</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap');
+
+  :root{
+    --paper:#faf7f0;
+    --paper-dim:#f2eee3;
+    --ink:#1e2a44;
+    --ink-soft:#4a5578;
+    --margin-red:#c0453e;
+    --grid-blue:#c9d6ea;
+    --know:#3f8a5c;
+    --know-bg:#e9f4ec;
+    --again-bg:#fbebe9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; background:var(--paper);
+    font-family:'Nunito Sans', sans-serif; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 16px 60px;
+  }
+  header{ text-align:center; max-width:440px; margin-bottom:18px; }
+  .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--margin-red); font-weight:700; margin-bottom:6px;
+  }
+  h1{ font-family:'Fraunces',serif; font-weight:700; font-size:26px; margin:0 0 6px; }
+  header p{ font-size:13.5px; color:var(--ink-soft); margin:0; }
+
+  /* tabs */
+  .tabs{ display:flex; gap:6px; background:var(--paper-dim); padding:4px; border-radius:11px; margin:18px 0 14px; }
+  .tab{
+    border:0; background:transparent; padding:9px 18px; border-radius:8px;
+    font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; color:var(--ink-soft); cursor:pointer;
+  }
+  .tab.active{ background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(30,42,68,.12); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-bottom:16px; max-width:380px;}
+  .chip{
+    border:1px solid var(--grid-blue); background:#fff; color:var(--ink-soft);
+    border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .chip .n{ opacity:.6; margin-left:4px; }
+  .chip.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  .progress{ display:flex; align-items:center; gap:10px; width:100%; max-width:340px; margin-bottom:16px; font-size:12.5px; color:var(--ink-soft); }
+  .track{ flex:1; height:6px; background:var(--paper-dim); border-radius:5px; overflow:hidden; }
+  .fill{ height:100%; background:var(--know); width:0; transition:width .3s ease; }
+
+  /* flip card */
+  .stage{ width:100%; max-width:340px; perspective:1500px; margin-bottom:16px; }
+  .card{
+    position:relative; width:100%; min-height:230px; cursor:pointer;
+    transform-style:preserve-3d; transition:transform .45s cubic-bezier(.4,.05,.2,1);
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    background:#fffdf9; border-radius:10px; padding:22px 20px 18px 34px;
+    box-shadow:0 1px 2px rgba(30,42,68,.06), 0 8px 20px -10px rgba(30,42,68,.2);
+    background-image:linear-gradient(var(--grid-blue) 1px, transparent 1px);
+    background-size:100% 24px; background-position:0 14px;
+    display:flex; flex-direction:column; justify-content:center;
+    overflow:hidden;
+  }
+  .face::before{
+    content:""; position:absolute; top:0; left:20px; bottom:0; width:1.5px;
+    background:var(--margin-red); opacity:.55;
+  }
+  .face.back{ transform:rotateY(180deg); }
+  .cat-tag{
+    position:absolute; top:12px; right:14px; font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft); font-weight:700; opacity:.7;
+  }
+  .card-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .fr-word{ font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:23px; line-height:1.2; }
+  .phonetic{ font-size:12.5px; color:var(--ink-soft); margin-top:5px; }
+  .speak-btn{
+    flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1.5px solid var(--ink);
+    background:var(--paper); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .speak-btn:hover{ background:#eef1f8; }
+  .speak-btn.playing{ background:var(--ink); }
+  .speak-btn.playing svg *{ fill:var(--paper); stroke:var(--paper); }
+  .example{ font-size:12.5px; color:var(--ink-soft); margin-top:12px; font-style:italic; line-height:1.4; }
+  .en-word{ font-family:'Fraunces',serif; font-weight:700; font-size:21px; }
+  .en-example{ font-size:13px; color:var(--ink-soft); margin-top:10px; line-height:1.4; }
+  .hint{ position:absolute; bottom:10px; right:14px; font-size:10.5px; color:#9aa3bd; letter-spacing:.08em; text-transform:uppercase; }
+
+  .nav{ display:flex; gap:8px; width:100%; max-width:340px; margin-bottom:10px; }
+  .navbtn{
+    border:1px solid var(--grid-blue); background:#fff; border-radius:9px; padding:12px;
+    font-size:14px; font-weight:700; cursor:pointer; color:var(--ink); flex:0 0 46px;
+  }
+  .navbtn:hover{ background:var(--paper-dim); }
+  .know-btn, .again-btn{ flex:1; border:0; border-radius:9px; padding:12px; font-weight:700; font-size:13.5px; cursor:pointer; }
+  .know-btn{ background:var(--know-bg); color:var(--know); }
+  .again-btn{ background:var(--again-bg); color:var(--margin-red); }
+
+  .toolbar{ display:flex; gap:8px; width:100%; max-width:340px; margin-top:4px; margin-bottom:6px; }
+  .ghost{
+    flex:1; border:1px solid var(--grid-blue); background:transparent; color:var(--ink-soft);
+    border-radius:9px; padding:9px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .ghost:hover{ background:var(--paper-dim); }
+
+  .keyhint{ font-size:11.5px; color:#9aa3bd; margin-top:14px; text-align:center; }
+
+  /* cheat sheet */
+  .cheat-wrap{ width:100%; max-width:700px; }
+  .search{
+    width:100%; padding:11px 14px; border:1px solid var(--grid-blue); border-radius:9px;
+    font-size:14px; font-family:'Nunito Sans',sans-serif; margin-bottom:18px; background:#fff; color:var(--ink);
+  }
+  .search:focus{ outline:2px solid var(--ink); outline-offset:1px; }
+  .cheat-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media(min-width:640px){ .cheat-grid{ grid-template-columns:1fr 1fr; } }
+  .cheat-section{
+    background:#fffdf9; border:1px solid var(--grid-blue); border-radius:14px;
+    padding:16px 16px 10px; box-shadow:0 1px 2px rgba(30,42,68,.05);
+  }
+  .cheat-title{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Fraunces',serif; font-weight:700; font-size:16px; color:var(--ink);
+    margin-bottom:10px; padding-bottom:8px; border-bottom:1.5px solid var(--margin-red);
+  }
+  .cheat-title .ico{ font-size:19px; line-height:1; }
+  .cheat-subtitle{
+    display:flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--margin-red); margin:14px 0 4px; padding-left:2px;
+  }
+  .cheat-subtitle:first-of-type{ margin-top:2px; }
+  .cheat-rows{ display:flex; flex-direction:column; }
+  .cheat-row{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:9px 10px;
+    border-radius:8px; font-size:13px; align-items:baseline; transition:background .12s ease;
+  }
+  .cheat-rows .cheat-row:nth-child(odd){ background:var(--paper-dim); }
+  .cheat-row:hover{ background:#eef1f8; }
+  .cheat-fr{ font-weight:700; color:var(--ink); }
+  .cheat-fr .ph{ display:block; font-weight:400; font-size:11px; color:var(--ink-soft); margin-top:2px; }
+  .cheat-en{ color:var(--ink-soft); }
+  .cheat-ex{ grid-column:1/-1; font-size:12px; color:var(--ink-soft); font-style:italic; margin-top:2px; padding:0 2px 2px; }
+  .empty{ text-align:center; color:var(--ink-soft); font-size:13px; padding:30px 0; }
+
+  footer{ margin-top:26px; font-size:11.5px; color:#9aa3bd; text-align:center; max-width:340px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Cahier de français · A1</div>
+  <h1>À la gare</h1>
+  <p>Study the station vocabulary as flashcards, or scan the full list on the cheat sheet.</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-tab="flash">Flashcards</button>
+  <button class="tab" data-tab="cheat">Cheat Sheet</button>
+</div>
+
+<div id="directionRow" class="chips"></div>
+<div id="chips" class="chips"></div>
+<div id="progressRow" class="progress">
+  <span id="progLabel"></span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+</div>
+
+<div id="flashView"></div>
+<div id="cheatView" style="display:none" class="cheat-wrap"></div>
+
+<div id="keyhint" class="keyhint">Space to flip · ← → to move between cards</div>
+
+<footer id="foot"></footer>
+
+<script>
+/* ---------- data (CSV) ----------
+   This block is the CSV source, embedded directly so the page works as a
+   single file with no server. To add a new unit, paste more rows here in
+   the same category,french,phonetic,english,example_fr,example_en format —
+   the app re-reads this block on load, same as reading an uploaded .csv.
+   (If you'd rather host the CSV externally, e.g. on GitHub, swap the
+   PARSE line below for a fetch() call to that URL.)
+------------------------------------ */
+const CSV_TEXT = `category,french,phonetic,english,example_fr,example_en,tense
+gare,une gare,ewn gahr,railway station,,
+gare,un train,uhn truhn,train,,
+gare,un quai,uhn keh,platform,,
+gare,un billet,uhn bee-yeh,ticket,,
+gare,un billet aller simple,uhn bee-yeh ah-lay sahn-pl,one-way ticket,,
+gare,un billet aller-retour,uhn bee-yeh ah-lay ruh-toor,return ticket,,
+gare,une réservation,ewn ray-zair-vah-syohn,reservation,,
+gare,un départ,uhn day-par,departure,,
+gare,une arrivée,ewn ah-ree-vay,arrival,,
+gare,un horaire,uh-noh-rair,timetable,,
+gare,un retard,uh ruh-tar,delay,,
+gare,une voie,ewn vwah,track,,
+gare,une correspondance,ewn kor-es-pohn-dahns,connection,,
+gare,un wagon,uhn vah-gohn,carriage,,
+gare,une place,ewn plas,seat,,
+gare,un contrôleur / une contrôleuse,uhn kohn-troh-lur / ewn kohn-troh-luhz,ticket inspector,,
+gare,un guichet,uhn ghee-sheh,ticket office,,
+gare,une salle d'attente,ewn sal dah-tahnt,waiting room,,
+gare,les toilettes,lay twah-let,toilets,,
+gare,une valise,ewn vah-leez,suitcase,,
+gare,un sac,uhn sak,bag,,
+verbes,aller,ah-lay,to go,Je vais à la gare.,I am going to the station.
+verbes,partir,par-teer,to leave,Le train part à 9 heures.,The train leaves at 9 o'clock.
+verbes,arriver,ah-ree-vay,to arrive,Le train arrive à 12 heures.,The train arrives at 12 o'clock.
+verbes,prendre,prahndr,to take,Je prends le train.,I am taking the train.
+verbes,acheter,ash-tay,to buy,J'achète un billet.,I am buying a ticket.
+verbes,réserver,ray-zair-vay,to reserve / to book,Je réserve une place.,I am booking a seat.
+verbes,attendre,ah-tahndr,to wait,J'attends le train.,I am waiting for the train.
+verbes,chercher,shair-shay,to look for,Je cherche le quai.,I am looking for the platform.
+verbes,trouver,troo-vay,to find,Je trouve la gare.,I find the station.
+verbes,monter,mohn-tay,to get on / to go up,Je monte dans le train.,I am getting on the train.
+verbes,descendre,day-sahndr,to get off / to go down,Je descends du train.,I am getting off the train.
+verbes,changer,shahn-zhay,to change,Je change de train.,I am changing trains.
+verbes,voyager,vwah-yah-zhay,to travel,Je voyage en train.,I travel by train.
+verbes,suivre,sweevr,to follow,Je suis les indications.,I follow the signs.
+verbes,tourner,toor-nay,to turn,Je tourne à gauche.,I turn left.
+verbes,continuer,kohn-tee-nway,to continue,Je continue tout droit.,I continue straight ahead.
+verbes,traverser,trah-vair-say,to cross,Je traverse la rue.,I cross the street.
+prendre,Je prends,zhuh prahn,I take / I am taking,,,Présent
+prendre,Tu prends,tew prahn,You take / You are taking,,,Présent
+prendre,Il / Elle prend,eel / el prahn,He / She takes,,,Présent
+prendre,Nous prenons,noo pruh-nohn,We take / We are taking,,,Présent
+prendre,Vous prenez,voo pruh-nay,You take / You are taking,,,Présent
+prendre,Ils / Elles prennent,eel / el pren,They take / They are taking,,,Présent
+prendre,J'ai pris,zhay pree,I took / I have taken,,,Passé composé
+prendre,Tu as pris,tew ah pree,You took / You have taken,,,Passé composé
+prendre,Il / Elle a pris,eel / el ah pree,He / She took / He / She has taken,,,Passé composé
+prendre,Nous avons pris,noo zah-vohn pree,We took / We have taken,,,Passé composé
+prendre,Vous avez pris,voo zah-vay pree,You took / You have taken,,,Passé composé
+prendre,Ils / Elles ont pris,eel / el zohn pree,They took / They have taken,,,Passé composé
+`;
+
+const CATEGORY_LABELS = { gare: 'La gare', verbes: 'Les verbes', prendre: 'Le verbe « prendre »' };
+const CATEGORY_ICONS = { gare: '🚉', verbes: '🏃', prendre: '🔁' };
+const TENSE_ICONS = { 'Présent': '⏳', 'Passé composé': '✅' };
+
+function splitCSVLine(line){
+  const result=[]; let cur=''; let inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){
+      if(inQuotes && line[i+1]==='"'){ cur+='"'; i++; }
+      else inQuotes=!inQuotes;
+    } else if(ch===',' && !inQuotes){ result.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  result.push(cur);
+  return result;
+}
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/);
+  const headers = splitCSVLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).filter(l=>l.trim().length).map(line=>{
+    const cells = splitCSVLine(line);
+    const obj = {};
+    headers.forEach((h,i)=> obj[h] = (cells[i]||'').trim());
+    return obj;
+  });
+}
+
+const ALL_CARDS = parseCSV(CSV_TEXT).map((r,i)=>({
+  id: r.category + '-' + i,
+  category: r.category,
+  french: r.french,
+  phonetic: r.phonetic,
+  english: r.english,
+  example_fr: r.example_fr,
+  example_en: r.example_en,
+  tense: r.tense || ''
+}));
+
+/* ---------- state ---------- */
+let currentTab = 'flash';
+let activeCategory = 'All';
+let deck = [];
+let idx = 0;
+let flipped = false;
+let knownIds = new Set();
+let direction = 'fr-en'; // 'fr-en' shows French first, 'en-fr' shows English first
+
+/* ---------- speech ---------- */
+const speakerIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+  <path d="M4 9v6h4l5 5V4L8 9H4z" fill="#1e2a44"/>
+  <path d="M16.5 8.5a5 5 0 0 1 0 7" stroke="#1e2a44" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M19 6a8.5 8.5 0 0 1 0 12" stroke="#1e2a44" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
+function getFrenchVoice(){
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  return voices.find(v=>v.lang==='fr-FR') || voices.find(v=>v.lang && v.lang.startsWith('fr')) || null;
+}
+function speak(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const voice = getFrenchVoice();
+  if(voice) utter.voice = voice;
+  utter.lang = 'fr-FR';
+  utter.rate = 0.9;
+  if(btn){
+    btn.classList.add('playing');
+    utter.onend = () => btn.classList.remove('playing');
+    utter.onerror = () => btn.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------- persistence ----------
+   window.storage only exists inside Claude.ai's artifact runtime. When this
+   file is hosted elsewhere (e.g. GitHub Pages), window.storage is undefined,
+   so we fall back to localStorage — which saves progress per browser/device,
+   not shared between visitors. See chat for details. */
+const LS_KEY = 'french-gare-known-ids';
+async function loadKnown(){
+  if(window.storage){
+    try{
+      const res = await window.storage.get('known-ids', false);
+      knownIds = new Set(JSON.parse(res.value));
+      return;
+    }catch(e){ /* no saved progress yet */ }
+  }
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    knownIds = raw ? new Set(JSON.parse(raw)) : new Set();
+  }catch(e){ knownIds = new Set(); }
+}
+async function saveKnown(){
+  if(window.storage){
+    try{ await window.storage.set('known-ids', JSON.stringify([...knownIds]), false); return; }
+    catch(e){ /* fall through to localStorage */ }
+  }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify([...knownIds])); }
+  catch(e){ console.error('Could not save progress', e); }
+}
+
+/* ---------- deck / chips ---------- */
+function buildDeck(){
+  deck = activeCategory==='All' ? ALL_CARDS.slice() : ALL_CARDS.filter(c=>c.category===activeCategory);
+  idx = 0; flipped = false;
+}
+function renderChips(){
+  const cats = ['All', ...Object.keys(CATEGORY_LABELS)];
+  document.getElementById('chips').innerHTML = cats.map(cat=>{
+    const label = cat==='All' ? 'Tout' : CATEGORY_LABELS[cat];
+    const count = cat==='All' ? ALL_CARDS.length : ALL_CARDS.filter(c=>c.category===cat).length;
+    return `<button class="chip ${activeCategory===cat?'active':''}" data-cat="${cat}">${label}<span class="n">${count}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    activeCategory = b.dataset.cat; buildDeck(); renderChips(); render();
+  });
+}
+
+/* ---------- flashcard view ---------- */
+function renderProgress(){
+  const known = deck.filter(c=>knownIds.has(c.id)).length;
+  document.getElementById('progLabel').textContent = deck.length ? `${idx+1} / ${deck.length} · ${known} learned` : '';
+  document.getElementById('fill').style.width = deck.length ? `${(known/deck.length)*100}%` : '0%';
+}
+function buildFace(isFrench, c){
+  return {
+    isFrench,
+    word: isFrench ? c.french : c.english,
+    phonetic: isFrench ? c.phonetic : '',
+    example: isFrench ? c.example_fr : c.example_en
+  };
+}
+function renderFace(data, catLabel){
+  return `
+    <span class="cat-tag">${catLabel}</span>
+    <div class="card-top">
+      <div>
+        <div class="${data.isFrench ? 'fr-word' : 'en-word'}">${data.word}</div>
+        ${data.isFrench && data.phonetic ? `<div class="phonetic">${data.phonetic}</div>` : ''}
+      </div>
+      ${data.isFrench ? `<button class="speak-btn" id="speakBtn" aria-label="Play pronunciation">${speakerIcon}</button>` : ''}
+    </div>
+    ${data.example ? `<div class="${data.isFrench ? 'example' : 'en-example'}">${data.example}</div>` : ''}
+    <span class="hint">tap to flip</span>
+  `;
+}
+function renderFlashcards(){
+  document.getElementById('progressRow').style.display='flex';
+  document.getElementById('keyhint').style.display='block';
+  const view = document.getElementById('flashView');
+  if(!deck.length){ view.innerHTML = `<div class="empty">No cards in this set.</div>`; return; }
+  const c = deck[idx];
+  const isKnown = knownIds.has(c.id);
+  const catLabel = CATEGORY_LABELS[c.category]||c.category;
+  const icon = CATEGORY_ICONS[c.category]||'📚';
+  const tagLabel = c.tense ? `${icon} ${catLabel} · ${c.tense}` : `${icon} ${catLabel}`;
+  const frontIsFrench = direction === 'fr-en';
+  const frontData = buildFace(frontIsFrench, c);
+  const backData = buildFace(!frontIsFrench, c);
+  view.innerHTML = `
+    <div class="stage">
+      <div class="card ${flipped?'flipped':''}" id="card">
+        <div class="face front">${renderFace(frontData, tagLabel)}</div>
+        <div class="face back">${renderFace(backData, tagLabel)}</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="navbtn" id="prevBtn">‹</button>
+      <button class="again-btn" id="againBtn">${isKnown ? 'Mark to review' : 'Review again'}</button>
+      <button class="know-btn" id="knowBtn">${isKnown ? '✓ Learned' : 'I know it'}</button>
+      <button class="navbtn" id="nextBtn">›</button>
+    </div>
+    <div class="toolbar">
+      <button class="ghost" id="shuffleBtn">↻ Shuffle</button>
+      <button class="ghost" id="resetBtn">Reset progress</button>
+    </div>
+  `;
+  const card = document.getElementById('card');
+  card.onclick = () => { flipped = !flipped; card.classList.toggle('flipped'); };
+  const speakBtn = document.getElementById('speakBtn');
+  if(speakBtn) speakBtn.onclick = (e) => { e.stopPropagation(); speak(c.french, e.currentTarget); };
+  document.getElementById('prevBtn').onclick = () => { idx=(idx-1+deck.length)%deck.length; flipped=false; renderFlashcards(); renderProgress(); };
+  document.getElementById('nextBtn').onclick = () => { idx=(idx+1)%deck.length; flipped=false; renderFlashcards(); renderProgress(); };
+  document.getElementById('knowBtn').onclick = () => {
+    knownIds.add(c.id); saveKnown();
+    idx=(idx+1)%deck.length; flipped=false; renderFlashcards(); renderProgress();
+  };
+  document.getElementById('againBtn').onclick = () => {
+    knownIds.delete(c.id); saveKnown();
+    idx=(idx+1)%deck.length; flipped=false; renderFlashcards(); renderProgress();
+  };
+  document.getElementById('shuffleBtn').onclick = () => {
+    for(let i=deck.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [deck[i],deck[j]]=[deck[j],deck[i]]; }
+    idx=0; flipped=false; renderFlashcards(); renderProgress();
+  };
+  document.getElementById('resetBtn').onclick = () => { knownIds.clear(); saveKnown(); renderFlashcards(); renderProgress(); };
+}
+
+/* ---------- cheat sheet view ---------- */
+function renderCheatSheet(query){
+  document.getElementById('progressRow').style.display='none';
+  document.getElementById('keyhint').style.display='none';
+  const q = (query||'').trim().toLowerCase();
+  const view = document.getElementById('cheatView');
+  const cats = Object.keys(CATEGORY_LABELS);
+  let sections = '';
+  let anyResults = false;
+  cats.forEach(cat=>{
+    const rows = ALL_CARDS.filter(c=>c.category===cat && (!q ||
+      c.french.toLowerCase().includes(q) || c.english.toLowerCase().includes(q)));
+    if(!rows.length) return;
+    anyResults = true;
+    const tenseOrder = [];
+    rows.forEach(r=>{ if(r.tense && !tenseOrder.includes(r.tense)) tenseOrder.push(r.tense); });
+    const groups = tenseOrder.length ? tenseOrder.map(t=>({ t, rows: rows.filter(r=>r.tense===t) })) : [{ t:'', rows }];
+    sections += `<div class="cheat-section">
+      <div class="cheat-title"><span class="ico">${CATEGORY_ICONS[cat]||'📚'}</span>${CATEGORY_LABELS[cat]}</div>
+      ${groups.map(g=>`
+        ${g.t ? `<div class="cheat-subtitle"><span>${TENSE_ICONS[g.t]||'▸'}</span>${g.t}</div>` : ''}
+        <div class="cheat-rows">
+          ${g.rows.map(r=>`
+            <div class="cheat-row">
+              <div class="cheat-fr">${r.french}${r.phonetic?`<span class="ph">${r.phonetic}</span>`:''}</div>
+              <div class="cheat-en">${r.english}</div>
+              ${r.example_fr ? `<div class="cheat-ex">${r.example_fr}${r.example_en?' — '+r.example_en:''}</div>` : ''}
+            </div>`).join('')}
+        </div>
+      `).join('')}
+    </div>`;
+  });
+  let html = `<input class="search" id="searchBox" placeholder="Search French or English…" value="${query?query.replace(/"/g,''):''}">`;
+  html += anyResults ? `<div class="cheat-grid">${sections}</div>` : `<div class="empty">No matches.</div>`;
+  view.innerHTML = html;
+  const box = document.getElementById('searchBox');
+  box.oninput = () => renderCheatSheet(box.value);
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+
+/* ---------- direction toggle ---------- */
+function renderDirectionToggle(){
+  const row = document.getElementById('directionRow');
+  if(currentTab !== 'flash'){ row.style.display='none'; row.innerHTML=''; return; }
+  row.style.display='flex';
+  row.innerHTML = `
+    <button class="chip ${direction==='fr-en'?'active':''}" data-dir="fr-en">Français → English</button>
+    <button class="chip ${direction==='en-fr'?'active':''}" data-dir="en-fr">English → Français</button>
+  `;
+  row.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    direction = b.dataset.dir; flipped = false;
+    renderDirectionToggle(); renderFlashcards(); renderProgress();
+  });
+}
+
+/* ---------- tab / render dispatch ---------- */
+function render(){
+  document.getElementById('flashView').style.display = currentTab==='flash' ? 'block' : 'none';
+  document.getElementById('cheatView').style.display = currentTab==='cheat' ? 'block' : 'none';
+  document.getElementById('chips').style.display = currentTab==='flash' ? 'flex' : 'none';
+  renderDirectionToggle();
+  if(currentTab==='flash'){ renderFlashcards(); renderProgress(); }
+  else { renderCheatSheet(''); }
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  currentTab = t.dataset.tab;
+  render();
+});
+document.addEventListener('keydown', e=>{
+  if(currentTab!=='flash' || !deck.length) return;
+  if(e.code==='Space'){ e.preventDefault(); const c=document.getElementById('card'); if(c){ flipped=!flipped; c.classList.toggle('flipped'); } }
+  if(e.code==='ArrowRight'){ idx=(idx+1)%deck.length; flipped=false; renderFlashcards(); renderProgress(); }
+  if(e.code==='ArrowLeft'){ idx=(idx-1+deck.length)%deck.length; flipped=false; renderFlashcards(); renderProgress(); }
+});
+
+document.getElementById('foot').textContent =
+  `${ALL_CARDS.length} cards · ${Object.keys(CATEGORY_LABELS).length} sections. Progress saves on this device.`;
+
+/* ---------- init ---------- */
+(async function init(){
+  await loadKnown();
+  buildDeck();
+  renderChips();
+  render();
+})();
+</script>
+</body>
+</html>
